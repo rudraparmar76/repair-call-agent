@@ -1,0 +1,25 @@
+{
+  "technicians": [
+    {"name": "Ramesh Yadav", "phone": "+91-00000-00101"},
+    {"name": "Imran Shaikh", "phone": "+91-00000-00102"},
+    {"name": "Kavita Joshi", "phone": "+91-00000-00103"}
+  ],
+  "visits": [
+    {"customer": "Anita Sharma", "address": "B-12, Indiranagar", "appliance": "Air conditioner", "tech": 1, "slot": "09:00-11:00"},
+    {"customer": "Rahul Verma", "address": "44, Gomti Nagar", "appliance": "Refrigerator", "tech": 1, "slot": "11:00-13:00"},
+    {"customer": "Priya Nair", "address": "7, Aliganj", "appliance": "Washing machine", "tech": 1, "slot": "13:00-15:00"},
+    {"customer": "Suresh Gupta", "address": "21, Hazratganj", "appliance": "Microwave oven", "tech": 1, "slot": "15:00-17:00"},
+    {"customer": "Farah Khan", "address": "9, Aminabad", "appliance": "Refrigerator", "tech": 2, "slot": "09:00-11:00"},
+    {"customer": "Vikram Singh", "address": "102, Jankipuram", "appliance": "Air conditioner", "tech": 2, "slot": "11:00-13:00"},
+    {"customer": "Neha Mishra", "address": "18, Mahanagar", "appliance": "Water purifier", "tech": 2, "slot": "13:00-15:00"},
+    {"customer": "Arjun Mehta", "address": "5, Rajajipuram", "appliance": "Geyser", "tech": 3, "slot": "09:00-11:00"},
+    {"customer": "Pooja Tiwari", "address": "63, Vikas Nagar", "appliance": "Washing machine", "tech": 3, "slot": "11:00-13:00"},
+    {"customer": "Deepak Saxena", "address": "30, Alambagh", "appliance": "Television", "tech": 3, "slot": "15:00-17:00"}
+  ],
+  "waitlist": [
+    {"customer": "Kiran Patel", "address": "11, Chinhat", "appliance": "Air conditioner", "problem": "Not cooling", "slot": null, "days_waiting": 5},
+    {"customer": "Manoj Dubey", "address": "8, Aashiana", "appliance": "Refrigerator", "problem": "Water leaking inside", "slot": "15:00-17:00", "days_waiting": 4},
+    {"customer": "Sunita Rao", "address": "27, Vrindavan Yojana", "appliance": "Washing machine", "problem": "Drum not spinning", "slot": null, "days_waiting": 3},
+    {"customer": "Amit Chauhan", "address": "14, Krishna Nagar", "appliance": "Geyser", "problem": "Water not heating", "slot": null, "days_waiting": 1}
+  ]
+}

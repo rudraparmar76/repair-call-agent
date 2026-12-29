@@ -1,0 +1,22 @@
+[
+  {"id": "price-visit", "type": "price", "topic": "Visit and inspection charge",
+   "text": "The home visit and inspection charge is Rs 199. It is waived if you go ahead with the repair. This charge covers only the technician's visit and inspection."},
+  {"id": "price-ac-service", "type": "price", "topic": "AC servicing price",
+   "text": "General AC servicing (cleaning filters and coils) costs Rs 599 per indoor unit."},
+  {"id": "price-purifier-filter", "type": "price", "topic": "Water purifier filter change price",
+   "text": "Changing the standard filter set of a water purifier costs Rs 1,499, including parts."},
+  {"id": "price-install", "type": "price", "topic": "Installation price",
+   "text": "Installing a washing machine costs Rs 399. Wall-mounting a television costs Rs 499."},
+  {"id": "faq-warranty", "type": "faq", "topic": "Service warranty",
+   "text": "Every completed repair has a 30-day service warranty. If the same problem returns within 30 days, the technician comes back free of charge."},
+  {"id": "faq-payment", "type": "faq", "topic": "Payment methods",
+   "text": "You can pay after the job by UPI, debit or credit card, or cash. No advance payment is needed."},
+  {"id": "faq-cancel", "type": "faq", "topic": "Cancellation and rescheduling",
+   "text": "Cancelling or rescheduling a visit before the technician leaves for your home is free."},
+  {"id": "faq-hours", "type": "faq", "topic": "Working hours",
+   "text": "Technicians visit every day of the week, Monday to Sunday, between 9 AM and 5 PM."},
+  {"id": "faq-prepare", "type": "faq", "topic": "Preparing for the visit",
+   "text": "An adult must be at home during the visit. Please keep some clear space around the appliance and keep the warranty card ready if you have one."},
+  {"id": "faq-identify", "type": "faq", "topic": "Identifying the technician",
+   "text": "Every technician carries a company ID card. We send the technician's name by SMS before the visit."}
+]

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: repair-call-agent
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: MAX_MODEL_CALLS
+        value: "400"

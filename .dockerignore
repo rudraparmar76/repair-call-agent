@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!repair_agent
+!data
+!db
+!deploy
+**/__pycache__

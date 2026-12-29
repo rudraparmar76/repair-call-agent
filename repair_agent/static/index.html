@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghar Repair: confirmation calls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --enamel: #e6edf1; --paper: #fff; --ink: #12324a; --muted: #4d6577; --line: #c3d1db;
+  --blue: #1d5c99; --ok: #17714f; --hold: #a15c00; --urgent: #b8302a; --grey: #66788a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--enamel); color: var(--ink); font: 16px/1.45 Hind, "Nirmala UI", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Archivo, system-ui, sans-serif; margin: 0; line-height: 1.2; }
+h2 { font-size: 1.2rem; font-stretch: 90%; margin-bottom: .7rem; }
+p { margin: 0; }
+button, select, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: .45rem .9rem; font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+header { background: var(--ink); color: #fff; padding: .9rem 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+header h1 { font-size: 1.6rem; font-stretch: 80%; font-weight: 800; }
+header p { color: #c9d9e5; font-size: .92rem; }
+header .actions { display: flex; gap: .6rem; }
+header .primary { background: #f0a020; border-color: #f0a020; color: #1d1300; }
+#error { background: #fbe4e2; color: var(--urgent); padding: .6rem 1.5rem; font-weight: 600; }
+
+main { max-width: 1440px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; }
+
+/* Phone: the one bold element */
+.phone { background: var(--ink); color: #fff; border-radius: 22px; padding: 1.1rem; position: sticky; top: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+.phone label { font-size: .9rem; color: #c9d9e5; }
+.picker { display: flex; gap: .5rem; margin-top: .2rem; }
+.picker select { flex: 1; min-width: 0; padding: .4rem; border-radius: 6px; background: #fff; color: var(--ink); border: 0; }
+.phone .primary { background: #f0a020; border-color: #f0a020; color: #1d1300; }
+.phone h2 { margin: 0; font-size: 1.05rem; }
+#transcript { background: #f7fafc; color: var(--ink); border-radius: 10px; height: 320px; overflow-y: auto; padding: .8rem; display: flex; flex-direction: column; gap: .5rem; font-size: .95rem; }
+.turn { max-width: 88%; padding: .45rem .7rem; border-radius: 10px; overflow-wrap: anywhere; }
+.turn.agent { background: #dfe9f0; align-self: flex-start; }
+.turn.customer { background: var(--blue); color: #fff; align-self: flex-end; }
+.turn.system { align-self: center; color: var(--muted); font-size: .85rem; font-style: italic; padding: 0; text-align: center; }
+.turn.verdict { align-self: stretch; max-width: none; border: 2px solid var(--c, var(--grey)); background: #fff; font-size: .9rem; }
+.keypad { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; }
+.keypad button { background: #234a68; border: 0; color: #fff; padding: .4rem 0; font: 700 1.1rem Archivo, sans-serif; }
+.keypad button.valid { background: #fff; color: var(--ink); }
+.legend { font-size: .85rem; color: #c9d9e5; }
+#reply-form { display: grid; gap: .45rem; }
+#reply { width: 100%; resize: vertical; border-radius: 8px; border: 0; padding: .5rem .6rem; color: var(--ink); background: #fff; }
+button { color: var(--ink); }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.chips:empty { display: none; }
+.chips button { background: transparent; color: #fff; border-color: #58788f; font-weight: 500; padding: .15rem .6rem; font-size: .88rem; }
+
+/* Schedule board */
+.flow { list-style: none; margin: 0 0 1.25rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.flow li { border: 1px dashed var(--grey); color: var(--muted); padding: .15rem .6rem; border-radius: 999px; font-size: .88rem; }
+.flow li.on { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+.flow li.on[data-node="human_handoff"] { background: var(--hold); border-color: var(--hold); }
+.scroll { overflow-x: auto; }
+.board { width: 100%; min-width: 640px; border-collapse: separate; border-spacing: 5px; table-layout: fixed; }
+.board th { text-align: left; font-weight: 600; font-size: .92rem; padding: 0 .3rem; }
+.board thead th:first-child { width: 110px; }
+.slot { background: var(--paper); border: 0 solid transparent; border-left: 6px solid var(--c, var(--line)); border-radius: 4px; padding: .45rem .6rem;  min-height: 84px; height: 100%; }
+.slot b { display: block; line-height: 1.25; }
+.slot span { display: block; font-size: .84rem; color: var(--muted); }
+.slot .state { color: var(--c); font-weight: 600; }
+.slot.free { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.slot.pending .state { color: var(--muted); }
+.confirmed { --c: var(--ok); } .rescheduled, .from_waitlist, .waitlist_assigned { --c: var(--blue); }
+.on_hold, .human_handoff { --c: var(--hold); } .high { --c: var(--urgent); }
+.unconfirmed, .kept_unconfirmed, .cancelled, .do_not_call { --c: var(--grey); }
+.slot.high { background: #fdeeed; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; }
+ul.list { list-style: none; margin: 0; padding: 0; }
+.decision { background: var(--paper); border-left: 6px solid var(--c, var(--grey)); padding: .5rem .75rem; margin-bottom: .4rem; border-radius: 4px; }
+.decision em { font-style: normal; font-weight: 600; color: var(--c); }
+.decision small { display: block; color: var(--muted); font-size: .85rem; }
+.empty { color: var(--muted); }
+.waitlist li { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.waitlist li span:last-child { color: var(--muted); white-space: nowrap; }
+.waitlist li.assigned span:last-child { color: var(--blue); font-weight: 600; }
+.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.cases button { text-align: left; font-weight: 500; display: flex; gap: .6rem; align-items: baseline; }
+.cases .num { font: 800 1rem Archivo, sans-serif; color: var(--blue); }
+.cases .mark { margin-left: auto; font-weight: 600; }
+.mark.pass { color: var(--ok); } .mark.fail { color: var(--urgent); }
+.hint { color: var(--muted); margin: -.4rem 0 .7rem; font-size: .93rem; }
+pre { background: var(--paper); padding: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-size: .82rem; border-radius: 4px; }
+
+@media (max-width: 980px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .phone { position: static; }
+  .cols, .cases { grid-template-columns: minmax(0, 1fr); }
+  header { padding: .9rem 1rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Ghar Repair dispatch</h1><p id="subtitle">Loading…</p></div>
+  <div class="actions">
+    <button id="run-day" class="primary">Run all 10 calls</button>
+    <button id="reset">Reset demo</button>
+  </div>
+</header>
+<div id="error" role="alert" hidden></div>
+
+<main>
+  <section class="phone" aria-label="Phone call">
+    <div>
+      <label for="visit">Customer to call</label>
+      <div class="picker"><select id="visit"></select><button id="start" class="primary">Start call</button></div>
+    </div>
+    <h2 id="call-title" hidden></h2>
+    <div id="transcript" aria-live="polite"><p class="turn system">Pick a customer and start a call. You play the customer.</p></div>
+    <div id="keypad-box" hidden>
+      <div class="keypad" id="keypad"></div>
+      <p class="legend" id="legend"></p>
+    </div>
+    <div class="row chips" id="chips"></div>
+    <form id="reply-form" hidden>
+      <label for="reply" class="legend">Your reply in English or Hindi</label>
+      <textarea id="reply" rows="2" maxlength="1000"></textarea>
+      <div class="row"><button class="primary" id="send">Send reply</button><button type="button" id="silent">Stay silent</button></div>
+    </form>
+  </section>
+
+  <div class="side">
+    <section>
+      <h2>Steps in this call</h2>
+      <ol class="flow" id="flow"></ol>
+      <h2>Tomorrow's technicians</h2>
+      <div class="scroll"><table class="board" id="board"></table></div>
+    </section>
+    <section>
+      <h2>Try a test case</h2>
+      <p class="hint">Each case plays on its own fresh copy of the data, so the schedule above stays as it is.</p>
+      <div class="cases" id="cases"></div>
+    </section>
+    <div class="cols">
+      <section><h2>Decisions</h2><ul class="list" id="decisions"></ul></section>
+      <div class="side">
+        <section id="json-box" hidden><h2>Details collected</h2><pre id="json"></pre></section>
+        <section><h2>Waiting list</h2><ul class="list waitlist" id="waitlist"></ul></section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = {pending:"Not called", confirmed:"Confirmed", rescheduled:"Rescheduled", cancelled:"Cancelled",
+  unconfirmed:"Unconfirmed", kept_unconfirmed:"Unconfirmed", on_hold:"On hold", from_waitlist:"From waitlist",
+  waitlist_assigned:"From waitlist", human_handoff:"Sent to a person", do_not_call:"Do not call"};
+const NODES = {calling_agent:"Calling agent", detail_agent:"Detail agent", faq_lookup:"FAQ search",
+  decision_agent:"Decision agent", human_handoff:"Human handoff"};
+let data, call, caseMode = false;
+
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter(k => k !== null && k !== undefined));
+  return n;
+}
+
+async function api(path, body) {
+  const opts = body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)};
+  const res = await fetch(path, opts);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof json.detail === "string" ? json.detail : "Something went wrong on the server. Check the terminal.");
+  return json;
+}
+
+async function act(fn) {
+  $("error").hidden = true;
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  document.body.style.cursor = "progress";
+  try { await fn(); }
+  catch (e) { $("error").textContent = e.message; $("error").hidden = false; }
+  finally { document.querySelectorAll("button").forEach(b => b.disabled = false); document.body.style.cursor = ""; }
+}
+
+const label = d => d.priority === "high" ? "Urgent, sent to a person" : (LABELS[d.action] || d.action);
+const cls = d => d.priority === "high" ? "high" : d.action;
+
+function renderOverview() {
+  const date = new Date(data.date + "T00:00").toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"long"});
+  const engine = data.engine === "offline-rules" ? "Offline demo mode (keyword rules)" : "Using " + data.engine;
+  $("subtitle").textContent = `Calls for ${date}. ${engine}.`;
+
+  const chosen = $("visit").value || "1";
+  $("visit").replaceChildren(...data.visits.map(v => {
+    const note = v.do_not_call ? " (do not call)" : v.status === "booked" ? "" : ` (${LABELS[v.status].toLowerCase()})`;
+    return new Option(`${v.name}, ${data.slots[v.slot]}${note}`, v.id);
+  }));
+  $("visit").value = chosen;
+
+  const slots = Object.keys(data.slots);
+  $("board").replaceChildren(
+    el("thead", {}, el("tr", {}, el("th", {textContent:"Technician"}), ...slots.map(s => el("th", {textContent:data.slots[s]})))),
+    el("tbody", {}, ...data.technicians.map(t => el("tr", {}, el("th", {textContent:t.name, scope:"row"}),
+      ...slots.map(s => {
+        const b = data.board.find(x => x.technician_id === t.id && x.slot === s);
+        if (!b) return el("td", {}, el("div", {className:"slot free", textContent:"Free"}));
+        const high = data.decisions.some(d => d.visit_id === b.visit_id && d.priority === "high");
+        return el("td", {}, el("div", {className:`slot ${high ? "high" : b.status}`, title:b.reason},
+          el("b", {textContent:b.customer}), el("span", {textContent:b.appliance}),
+          el("span", {className:"state", textContent: high ? "Urgent" : LABELS[b.status]})));
+      })))));
+
+  const urgentFirst = [...data.decisions].reverse().sort((a, b) => (b.priority === "high") - (a.priority === "high"));
+  $("decisions").replaceChildren(...(urgentFirst.length ? urgentFirst.map(d =>
+    el("li", {className:`decision ${cls(d)}`}, el("b", {textContent:d.customer + " "}),
+      el("em", {textContent:label(d)}), el("p", {textContent:d.reason}),
+      d.handoff ? el("small", {textContent:"Next step: " + d.handoff.next_action}) : null))
+    : [el("li", {className:"empty", textContent:"No decisions yet. Call someone, or run all 10 calls."})]));
+
+  $("waitlist").replaceChildren(...data.waitlist.map(w => el("li", {className:w.status},
+    el("span", {textContent:w.name}),
+    el("span", {textContent: w.status === "assigned" ? "Assigned" : (data.slots[w.preferred_slot] || "Any time")}))));
+
+  if (!$("cases").children.length) {
+    $("cases").replaceChildren(...data.cases.map(c => el("button", {onclick: () => runCase(c.id)},
+      el("span", {className:"num", textContent:c.id}), el("span", {textContent:c.title}),
+      el("span", {className:"mark", id:"mark-" + c.id}))));
+  }
+  renderFlow();
+}
+
+function renderFlow() {
+  const path = call ? call.path : [];
+  $("flow").replaceChildren(...Object.entries(NODES).map(([k, v]) => {
+    const li = el("li", {textContent:v, className: path.includes(k) ? "on" : ""}); li.dataset.node = k; return li;
+  }));
+}
+
+function renderCall(title) {
+  renderFlow();
+  $("call-title").hidden = !call;
+  $("json-box").hidden = !(call && (Object.keys(call.details).length || call.faq.length));
+  $("chips").replaceChildren();
+  if (!call) {
+    $("transcript").replaceChildren(el("p", {className:"turn system", textContent:"Pick a customer and start a call. You play the customer."}));
+    $("keypad-box").hidden = $("reply-form").hidden = true;
+    return;
+  }
+  const v = call.visit;
+  $("call-title").textContent = title || `${v.name}, ${v.appliance}`;
+  const turns = call.turns.map(t => el("div", {className:"turn " + t.speaker, textContent:t.text}));
+  for (const d of call.decisions) turns.push(el("div", {className:`turn verdict ${cls(d)}`,},
+    el("b", {textContent:label(d) + ". "}), d.reason));
+  const box = $("transcript");
+  box.replaceChildren(...turns);
+  box.scrollTop = box.scrollHeight;
+
+  const live = call.waiting && !caseMode;
+  $("reply-form").hidden = !live;
+  $("keypad-box").hidden = !(live && (call.stage === "menu" || call.stage === "clarify"));
+  const valid = call.stage === "menu" ? ["1","2","3"] : ["2","3"];
+  $("legend").textContent = call.stage === "menu" ? "1 confirm, 2 cancel, 3 reschedule" : "2 cancel, 3 reschedule";
+  $("silent").textContent = call.stage === "menu" ? "Don't answer" : "Stay silent";
+  document.querySelectorAll(".keypad button").forEach(b => b.classList.toggle("valid", valid.includes(b.textContent)));
+  if (live && call.stage === "offer") {
+    $("chips").replaceChildren(...call.offered.map(s => el("button", {type:"button", textContent:data.slots[s], onclick:() => send(s)})));
+  }
+  const out = {...call.details};
+  if (call.faq.length) out.questions = call.faq.map(f => ({question:f.question, source:f.source_id, found:f.answerable}));
+  $("json").textContent = JSON.stringify(out, null, 2);
+}
+
+const refresh = async () => { data = await api("/api/overview"); renderOverview(); };
+const send = text => act(async () => {
+  call = await api(`/api/calls/${call.call_id}/reply`, {text});
+  $("reply").value = "";
+  renderCall();
+  if (!call.waiting) await refresh();
+});
+const runCase = id => act(async () => {
+  const r = await api(`/api/cases/${id}`, {});
+  call = r.call; caseMode = true;
+  const m = $("mark-" + id); m.textContent = r.passed ? "Pass" : "Fail"; m.className = "mark " + (r.passed ? "pass" : "fail");
+  renderCall(`Test case ${id}: ${r.title}`);
+  if (innerWidth <= 980) $("call-title").scrollIntoView({block:"start"});
+});
+
+for (const k of "123456789*0#") $("keypad").append(el("button", {type:"button", textContent:k, onclick:() => send(k)}));
+$("start").onclick = () => act(async () => {
+  call = await api("/api/calls", {visit_id: Number($("visit").value)}); caseMode = false; renderCall();
+});
+$("reply-form").onsubmit = e => { e.preventDefault(); const t = $("reply").value.trim(); if (t) send(t); };
+$("reply").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$("send").disabled) $("reply-form").requestSubmit(); } };
+$("silent").onclick = () => send(null);
+$("reset").onclick = () => act(async () => {
+  data = await api("/api/reset", {}); call = null; $("visit").value = "1";
+  document.querySelectorAll(".mark").forEach(m => m.textContent = "");
+  renderOverview(); renderCall();
+});
+$("run-day").onclick = () => act(async () => {
+  const r = await api("/api/run-day", {});
+  data = r.overview; call = r.call; caseMode = false; renderOverview(); renderCall();
+});
+act(refresh);
+</script>
+</body>
+</html>
