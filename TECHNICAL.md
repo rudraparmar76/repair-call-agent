@@ -317,3 +317,4 @@ LangSmith records the model calls when `LANGSMITH_API_KEY` is set. One successfu
 - The hosted databases live in the container filesystem and reset with the service.
 - Keyword mode covers the demo phrases. Open conversation needs Gemini.
 - The demo owns its own mock bookings and types the conversation.
+- How this agent would connect to a booking platform is described in [docs/integration-design.md](docs/integration-design.md).

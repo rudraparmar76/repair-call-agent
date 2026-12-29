@@ -6,6 +6,7 @@ This repository is a text simulation. The ten visits, three technicians, and fou
 
 **Live demo:** [https://repair-call-agent.onrender.com](https://repair-call-agent.onrender.com)  
 **How it works:** [TECHNICAL.md](TECHNICAL.md)  
+**Integration design:** [docs/integration-design.md](docs/integration-design.md)  
 **Saved results:** [test conversations](docs/test-results.md) · [LangSmith traces](docs/langsmith-traces.md)
 
 ## Demo video
@@ -151,7 +152,7 @@ repair_agent/          agents, graph, model calls, databases, demo page
 data/                  mock visits, FAQ, labeled extraction examples
 db/                    PostgreSQL schema and schedule query
 deploy/                container start script
-docs/                  test conversations and LangSmith links
+docs/                  test conversations, LangSmith links, demo video, integration design
 tests/                 automated tests
 TECHNICAL.md           approach, diagrams, and data model
 ```
