@@ -72,6 +72,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 last = svc.run_script(visit_id, replies)
             return {"call": last, "overview": overview()}
 
+    @app.get("/api/visits/{visit_id}/last-call")
+    def last_call(visit_id: int):
+        with lock:
+            found = svc.logs.last_call(visit_id)
+            if found is None:
+                raise HTTPException(404, "This customer has not been called yet.")
+            visit = svc.db.visit(visit_id)
+            visit["visit_date"] = visit["visit_date"].isoformat()
+            return {"waiting": False, "visit": visit, "path": [], "details": {}, "faq": [], "offered": [], **found}
+
     @app.post("/api/calls")
     def start(body: StartCall):
         with lock:

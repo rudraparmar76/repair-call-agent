@@ -48,3 +48,11 @@ class LogStore:
 
     def human_cases(self):
         return list(self.db.decision_logs.find(HUMAN_HANDOFF_QUERY, {"_id": 0}))
+
+    def last_call(self, visit_id: int):
+        """The most recent saved call for one visit, with its decisions."""
+        doc = self.db.call_transcripts.find_one({"visit_id": visit_id}, {"_id": 0}, sort=[("updated_at", -1)])
+        if doc is None:
+            return None
+        decisions = list(self.db.decision_logs.find({"call_id": doc["call_id"]}, {"_id": 0}))
+        return {"call_id": doc["call_id"], "turns": doc["turns"], "status": doc["status"], "decisions": decisions}

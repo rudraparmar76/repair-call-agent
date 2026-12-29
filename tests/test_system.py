@@ -226,4 +226,7 @@ def test_web_api(svc):
     done = client.post(f"/api/calls/{call['call_id']}/reply", json={"text": "2"}).json()
     assert action(done) == "cancelled"
     assert client.post(f"/api/calls/{call['call_id']}/reply", json={"text": "1"}).status_code == 409
+    saved = client.get("/api/visits/1/last-call").json()
+    assert saved["decisions"][0]["action"] == "cancelled" and saved["turns"]
+    assert client.get("/api/visits/2/last-call").status_code == 404
     assert len(client.post("/api/run-day").json()["overview"]["board"]) == 11

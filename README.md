@@ -147,6 +147,8 @@ CONSTRAINT one_visit_per_technician_slot UNIQUE (technician_id, visit_date, slot
 
 **MongoDB** stores call transcripts, the extracted JSON and agent decision logs. These vary from call to call. One transcript has two lines and another has ten, and only some decisions carry handoff notes. A document store keeps each one as it is, and new fields can be added without changing tables.
 
+On the hosted demo there is no separate database page. PostgreSQL and MongoDB run inside the same Render service, and the schedule on the page is what PostgreSQL currently holds. Data resets when that service restarts. On your own computer, the databases are the Docker containers started by `docker compose`.
+
 ### Try the queries
 
 The tables are defined in [`db/schema.sql`](db/schema.sql). Run `python -m repair_agent day` first, then `python -m repair_agent db`, or query the databases yourself:
@@ -170,7 +172,7 @@ db.decision_logs.find({ sent_to_human: true })   // cases sent to a human
 python -m pytest -q
 ```
 
-The 28 tests use the offline rules and a separate test database, so they cost nothing and leave the demo alone.
+The 28 tests use the offline rules and a separate test database, so they cost nothing and leave the demo alone. use the offline rules and a separate test database, so they cost nothing and leave the demo alone.
 
 ## Deploying to Render
 

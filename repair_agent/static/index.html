@@ -36,8 +36,9 @@ main { max-width: 1440px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; display:
 /* Phone: the one bold element */
 .phone { background: var(--ink); color: #fff; border-radius: 22px; padding: 1.1rem; position: sticky; top: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 .phone label { font-size: .9rem; color: #c9d9e5; }
-.picker { display: flex; gap: .5rem; margin-top: .2rem; }
-.picker select { flex: 1; min-width: 0; padding: .4rem; border-radius: 6px; background: #fff; color: var(--ink); border: 0; }
+.picker { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .2rem; }
+.picker select { flex: 1 1 12rem; min-width: 0; padding: .4rem; border-radius: 6px; background: #fff; color: var(--ink); border: 0; }
+#call-note { font-size: .9rem; color: #c9d9e5; }
 .phone .primary { background: #f0a020; border-color: #f0a020; color: #1d1300; }
 .phone h2 { margin: 0; font-size: 1.05rem; }
 #transcript { background: #f7fafc; color: var(--ink); border-radius: 10px; height: 320px; overflow-y: auto; padding: .8rem; display: flex; flex-direction: column; gap: .5rem; font-size: .95rem; }
@@ -117,6 +118,7 @@ pre { background: var(--paper); padding: .8rem; white-space: pre-wrap; overflow-
     <div>
       <label for="visit">Customer to call</label>
       <div class="picker"><select id="visit"></select><button id="start" class="primary">Start call</button></div>
+      <p id="call-note" hidden></p>
     </div>
     <h2 id="call-title" hidden></h2>
     <div id="transcript" aria-live="polite"><p class="turn system">Pick a customer and start a call. You play the customer.</p></div>
@@ -183,7 +185,7 @@ async function act(fn) {
   document.body.style.cursor = "progress";
   try { await fn(); }
   catch (e) { $("error").textContent = e.message; $("error").hidden = false; }
-  finally { document.querySelectorAll("button").forEach(b => b.disabled = false); document.body.style.cursor = ""; }
+  finally { document.querySelectorAll("button").forEach(b => b.disabled = false); document.body.style.cursor = ""; syncStart(); }
 }
 
 const label = d => d.priority === "high" ? "Urgent, sent to a person" : (LABELS[d.action] || d.action);
@@ -200,6 +202,7 @@ function renderOverview() {
     return new Option(`${v.name}, ${data.slots[v.slot]}${note}`, v.id);
   }));
   $("visit").value = chosen;
+  syncStart();
 
   const slots = Object.keys(data.slots);
   $("board").replaceChildren(
@@ -250,6 +253,7 @@ function renderCall(title) {
     $("keypad-box").hidden = $("reply-form").hidden = true;
     return;
   }
+  syncStart();
   const v = call.visit;
   $("call-title").textContent = title || `${v.name}, ${v.appliance}`;
   const turns = call.turns.map(t => el("div", {className:"turn " + t.speaker, textContent:t.text}));
@@ -289,7 +293,37 @@ const runCase = id => act(async () => {
   if (innerWidth <= 980) $("call-title").scrollIntoView({block:"start"});
 });
 
+function selectedVisit() {
+  return data && data.visits.find(v => String(v.id) === $("visit").value);
+}
+function syncStart() {
+  const v = selectedVisit();
+  const done = v && (v.do_not_call || v.status !== "booked");
+  $("start").disabled = !!done;
+  $("call-note").hidden = !done;
+  if (done) {
+    const status = v.do_not_call ? "on the do-not-call list" : LABELS[v.status].toLowerCase();
+    $("call-note").textContent = `${v.name} is already ${status}. Choose someone who has not been called, or reset the demo.`;
+  }
+}
+async function showSelected() {
+  const v = selectedVisit();
+  if (!v || (v.status === "booked" && !v.do_not_call)) {
+    call = null; caseMode = false; renderCall(); syncStart(); return;
+  }
+  await act(async () => {
+    try {
+      call = await api(`/api/visits/${v.id}/last-call`);
+      caseMode = false;
+      renderCall(`${v.name}, already called`);
+    } catch {
+      call = null; renderCall();
+    }
+  });
+}
+
 for (const k of "123456789*0#") $("keypad").append(el("button", {type:"button", textContent:k, onclick:() => send(k)}));
+$("visit").onchange = () => showSelected();
 $("start").onclick = () => act(async () => {
   call = await api("/api/calls", {visit_id: Number($("visit").value)}); caseMode = false; renderCall();
 });
@@ -303,7 +337,9 @@ $("reset").onclick = () => act(async () => {
 });
 $("run-day").onclick = () => act(async () => {
   const r = await api("/api/run-day", {});
-  data = r.overview; call = r.call; caseMode = false; renderOverview(); renderCall();
+  data = r.overview; call = r.call; caseMode = false;
+  $("visit").value = String(r.call.visit.id);
+  renderOverview(); renderCall();
 });
 act(refresh);
 </script>
